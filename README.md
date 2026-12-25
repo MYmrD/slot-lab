@@ -83,6 +83,7 @@ The following were automated based on my requests:
 | 📄 [Log report](scripts/log_report.py) | Finds unpaid wins, shows how many came from slow requests and why, then passes or fails |
 | 🔌 [API regression tests](tests/api/test_api.py) | Bet of 0, a repeated `requestId`, balance decimals, not enough balance, another player's round |
 | 🎭 [UI regression tests](tests/ui/test_ui.py) | In a real browser: the bet can't go above the maximum, and 6 broken saved bets ([BUG-004](docs/bug-reports/BUG-004-the-game-does-not-verify-the-saved-value.md)) go back to 1.00 |
+| 🚀 [GitHub Actions](.github/workflows/tests.yml) | On every push, runs pytest, Playwright, Newman and the log check on both builds. The fixed build must pass. The practice build is expected to fail because of its seeded bugs, so it uses `continue-on-error` to not fail the whole run |
 
 
 
@@ -124,12 +125,13 @@ Start the game first ([Quick start](#-quick-start-windows)), then use a second t
 | 🎭 **UI tests** | `pytest tests/ui -v` (add `--headed --slowmo 400` to watch) | The same, in a real browser |
 | 📮 **Postman tests** | Once: `npm install -g newman` (needs [Node.js](https://nodejs.org)). Then the `newman run` command above | A pass or fail for each check |
 | 📄 **Log report** | `python scripts/log_report.py practice-logs/incident-1980-01-01.log` | 7 unpaid wins, why they happened, and `CHECK FAILED` |
-| 🐞 **Bug report** | `python scripts/report_bug.py --req <request-id> --attach <path-to-screenshot>` | It asks for the details, then writes the report to `docs/bug-reports/`, with the matching log lines and your screenshot | (e.g. python scripts/report_bug.py --req fe864928 --attach "C:\Users\<you>\Downloads\bug.png")
+| 🐞 **Bug report** | `python scripts/report_bug.py --req <request-id> --attach <path-to-screenshot>` | It asks for the details, then writes the report to `docs/bug-reports/`, with the matching log lines and your screenshot | 
 | 🔎 **Payout checker** | See below | Correct payouts in green, wrong ones in red |
 
 - **Your own game log:** `python scripts/log_report.py logs/game.log`
 - **Where's the request ID?** Chrome DevTools → Network → click a request → Headers → `X-Request-ID`
 - **Screenshots** are optional. Use the full path, in quotes: `--attach "C:\Users\<you>\Downloads\bug.png"`. For more than one, repeat `--attach`
+- **Bug report example:** `python scripts/report_bug.py --req fe864928 --attach "C:\Users\<you>\Downloads\bug.png"`
 
 **Payout checker in Chrome:**
 1. Open http://localhost:8000/?debug=1 and press F12 → **Sources** → **Snippets** (it may be behind **»**).
