@@ -1,0 +1,5 @@
+# Everything for running the tests on your PC or in CI
+-r requirements.txt
+requests>=2.32
+pytest>=8
+pytest-playwright>=0.5

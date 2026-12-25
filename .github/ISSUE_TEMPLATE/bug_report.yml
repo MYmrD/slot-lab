@@ -1,0 +1,59 @@
+name: 🐛 Bug report
+description: Report a defect found while testing Slot Lab
+title: "[Area] Short description"
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [API, UI, Logs, Docker, CI, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: [Critical, Major, Minor, Trivial]
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "local · Slot Lab v1.4.2 · practice build · Chrome 1xx · Windows 10"
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement broken
+      placeholder: "R4 (docs/requirements.md)"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Response body, screenshot, console error, log lines (with req=<id>), Postman / Newman output
+      render: text

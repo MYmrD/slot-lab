@@ -1,0 +1,864 @@
+{
+	"info": {
+		"_postman_id": "7afbaac7-2c4d-4f87-82b8-adcfe65a6d51",
+		"name": "Slot Lab",
+		"description": "Practice collection for the Slot Lab fake game API. Start the server first (see README). Some tests FAIL on purpose: they caught a bug.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1 Happy path",
+			"item": [
+				{
+					"name": "Health",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// check(actual, expected, what, note): fails with a plain-English message",
+									"const check = (actual, expected, what, note) => {",
+									"  if (actual !== expected) throw new Error(`Got ${what} = ${actual}, but expected ${expected}${note ? \" (\" + note + \")\" : \"\"}`);",
+									"};",
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Service is ok\", () => check(pm.response.json().status, \"ok\", \"status\"));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create session",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// check(actual, expected, what, note): fails with a plain-English message",
+									"const check = (actual, expected, what, note) => {",
+									"  if (actual !== expected) throw new Error(`Got ${what} = ${actual}, but expected ${expected}${note ? \" (\" + note + \")\" : \"\"}`);",
+									"};",
+									"pm.test(\"Created 201\", () => pm.response.to.have.status(201));",
+									"const body = pm.response.json();",
+									"pm.test(\"Starts with 100.00 EUR\", () => {",
+									"  check(body.balance, 100, \"starting balance\");",
+									"  check(body.currency, \"EUR\", \"currency\");",
+									"});",
+									"pm.environment.set(\"token\", body.token);",
+									"pm.environment.set(\"balance\", body.balance);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"playerId\": \"{{playerId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/session",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"session"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get balance",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.environment.set(\"balance\", pm.response.json().balance);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/balance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"balance"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Paytable",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.environment.set(\"paytable\", JSON.stringify(pm.response.json().threeOfAKind));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/paytable",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"paytable"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Spin - forced loss",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// check(actual, expected, what, note): fails with a plain-English message",
+									"const check = (actual, expected, what, note) => {",
+									"  if (actual !== expected) throw new Error(`Got ${what} = ${actual}, but expected ${expected}${note ? \" (\" + note + \")\" : \"\"}`);",
+									"};",
+									"const before = Number(pm.environment.get(\"balance\"));",
+									"const bet = JSON.parse(pm.request.body.raw).bet;",
+									"const r = pm.response.json();",
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"No win\", () => check(r.win, 0, \"win\"));",
+									"pm.test(\"Balance = before - bet + win\", () => pm.expect(r.balance).to.be.closeTo(before - bet + r.win, 0.001));",
+									"pm.environment.set(\"balance\", r.balance);",
+									"pm.environment.set(\"roundId\", r.roundId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-Debug-Outcome",
+								"value": "LEMON,BELL,STAR"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bet\": 1.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Spin - forced 3 bells",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// check(actual, expected, what, note): fails with a plain-English message",
+									"const check = (actual, expected, what, note) => {",
+									"  if (actual !== expected) throw new Error(`Got ${what} = ${actual}, but expected ${expected}${note ? \" (\" + note + \")\" : \"\"}`);",
+									"};",
+									"const paytable = JSON.parse(pm.environment.get(\"paytable\") || \"{}\");",
+									"const r = pm.response.json();",
+									"pm.test(\"Win matches the published paytable\", () => check(r.win, 1.00 * paytable.BELL, \"win for 3 bells at bet 1.00\"));",
+									"pm.environment.set(\"balance\", r.balance);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "X-Debug-Outcome",
+								"value": "BELL,BELL,BELL"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bet\": 1.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Spin - random",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// check(actual, expected, what, note): fails with a plain-English message",
+									"const check = (actual, expected, what, note) => {",
+									"  if (actual !== expected) throw new Error(`Got ${what} = ${actual}, but expected ${expected}${note ? \" (\" + note + \")\" : \"\"}`);",
+									"};",
+									"const before = Number(pm.environment.get(\"balance\"));",
+									"const r = pm.response.json();",
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Balance = before - bet + win\", () => pm.expect(r.balance).to.be.closeTo(before - 0.10 + r.win, 0.001));",
+									"pm.test(\"Balance has max 2 decimals\", () => check(r.balance, Math.round(r.balance * 100) / 100, \"balance\"));",
+									"pm.environment.set(\"balance\", r.balance);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bet\": 0.10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Round details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// check(actual, expected, what, note): fails with a plain-English message",
+									"const check = (actual, expected, what, note) => {",
+									"  if (actual !== expected) throw new Error(`Got ${what} = ${actual}, but expected ${expected}${note ? \" (\" + note + \")\" : \"\"}`);",
+									"};",
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Same round\", () => check(pm.response.json().roundId, pm.environment.get(\"roundId\"), \"roundId\"));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/history/{{roundId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"history",
+								"{{roundId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Max 5 rounds\", () => pm.expect(pm.response.json().rounds.length).to.be.at.most(5));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/history?limit=5",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"history"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "5"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2 Negative",
+			"item": [
+				{
+					"name": "Bet below minimum (0.05) -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Rejected 400\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"bet\": 0.05 }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Bet zero -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Rejected 400\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"bet\": 0 }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Negative bet -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Rejected 400\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"bet\": -1 }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Bet above maximum (10.10) -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Rejected 400\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"bet\": 10.10 }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Bet is text -> 422",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Validation error 422\", () => pm.response.to.have.status(422));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"bet\": \"lots\" }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Session in USD -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Rejected 400\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"playerId\": \"usd-player\", \"currency\": \"USD\" }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/session",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"session"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Balance without token -> 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Unauthorized 401\", () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/balance",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"balance"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History with invalid token -> 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Unauthorized 401\", () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "not-a-real-token",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "History with invalid token -> 401 (No Auth)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Unauthorized 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/history",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"history"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Unknown round -> 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Not found 404\", () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/history/r-999999",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"history",
+								"r-999999"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3 Duplicate request",
+			"item": [
+				{
+					"name": "Spin with requestId (1st)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"requestId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const r = pm.response.json();",
+									"pm.environment.set(\"dupRoundId\", r.roundId);",
+									"pm.environment.set(\"dupBalance\", r.balance);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"bet\": 1.00, \"requestId\": \"{{requestId}}\" }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Spin with SAME requestId (2nd)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// check(actual, expected, what, note): fails with a plain-English message",
+									"const check = (actual, expected, what, note) => {",
+									"  if (actual !== expected) throw new Error(`Got ${what} = ${actual}, but expected ${expected}${note ? \" (\" + note + \")\" : \"\"}`);",
+									"};",
+									"const r = pm.response.json();",
+									"pm.test(\"Same round returned\", () => check(r.roundId, pm.environment.get(\"dupRoundId\"), \"roundId\", \"the 1st spin’s round\"));",
+									"pm.test(\"Not charged twice\", () => check(r.balance, Number(pm.environment.get(\"dupBalance\")), \"balance\", \"the balance after the 1st spin\"));"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"bet\": 1.00, \"requestId\": \"{{requestId}}\" }"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/spin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"spin"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Spec: the same requestId sent twice must return the SAME round and charge the bet only ONCE."
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	}
+}

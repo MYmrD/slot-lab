@@ -1,0 +1,11 @@
+.git
+.github
+.venv
+__pycache__
+logs
+test-results
+newman
+docs
+tests
+postman
+practice-logs

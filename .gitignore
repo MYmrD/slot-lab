@@ -1,0 +1,21 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Created when you run things
+logs/
+test-results/
+newman/
+
+# Editors / OS
+.vscode/
+.vs/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Never commit secrets or personal Postman exports with real tokens
+.env
+*.secret.json

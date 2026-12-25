@@ -1,0 +1,46 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center;
+  font-family: system-ui, sans-serif; background: #1b1530; color: #f4f1ff;
+}
+.cabinet {
+  width: min(520px, 100vw); padding: 20px; border-radius: 18px;
+  background: linear-gradient(#2d2350, #211a3d); box-shadow: 0 10px 40px #0008;
+}
+body.has-background {
+  background: #1b1530 url("/static/img/background.jpg") center / cover no-repeat fixed;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+h1 { margin: 0; font-size: 1.6rem; }
+.logo { max-height: 56px; max-width: 70%; }
+.logo:not([hidden]) + h1 { display: none; } /* the logo replaces the text title */
+.version { opacity: .6; font-size: .8rem; }
+canvas { width: 100%; height: auto; display: block; border-radius: 12px; background: #fff8e7; }
+.meters, .controls { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 14px; }
+.meters strong, .bet strong { display: block; font-size: 1.3rem; }
+.controls button {
+  font-size: 1.3rem; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer;
+  background: #4b3c86; color: #fff;
+}
+.controls .spin { background: #e8b020; color: #1b1530; font-weight: 800; padding: 12px 28px; }
+.controls button:disabled { opacity: .45; cursor: wait; }
+.controls button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.paytable-box { margin-top: 6px; padding: 10px 12px; border-radius: 12px; background: #0003; }
+.paytable-box h2 { margin: 0 0 8px; font-size: 1rem; }
+.paytable-box h2 small { display: block; font-weight: 400; font-size: .75rem; opacity: .7; margin-top: 2px; }
+.paytable { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.paytable li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 8px; background: #ffffff10; text-align: center; }
+.paytable .icons { font-size: 1.2rem; white-space: nowrap; }
+.paytable .icons img { width: 26px; height: 26px; vertical-align: middle; }
+.paytable .multiplier { font-weight: 700; color: #e8b020; font-size: 1.05rem; }
+.paytable .multiplier small { font-weight: 400; color: #f4f1ff99; }
+.paytable .pays { font-size: .8rem; opacity: .75; }
+.paytable .pays::before { content: "pays "; }
+.message { min-height: 1.4em; color: #ffcf6b; }
+.history ul { max-height: 160px; overflow: auto; padding-left: 18px; font-size: .9rem; }
+.debug { margin-top: 10px; padding: 8px; border: 1px dashed #e8b020; border-radius: 8px; }
+.debug select { margin-left: 8px; }
+@media (max-width: 400px) {
+  .controls .spin { padding: 12px 14px; }
+  .paytable { grid-template-columns: repeat(2, 1fr); }
+}

@@ -1,0 +1,12 @@
+services:
+  game:
+    build: .
+    image: slot-lab:1.4.2
+    ports: ["8000:8000"]
+    environment:
+      SLOTLAB_SEEDED_BUGS: "1"   # 1 = practice build with bugs, 0 = fixed build
+      MAX_BET: "10"              # exercise: change to "abc", restart, read the logs
+      DEBUG_TOOLS: "1"           # enables the X-Debug-Outcome header
+      SESSION_TTL_SECONDS: "1800"
+    volumes:
+      - ./logs:/app/logs         # game.log shows up in your logs folder

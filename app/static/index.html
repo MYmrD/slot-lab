@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slot Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="cabinet">
+    <header>
+      <img class="logo" data-testid="logo" alt="Slot Lab" hidden>
+      <h1>🎰 Slot Lab</h1>
+      <span class="version" data-testid="version">v?</span>
+    </header>
+
+    <!-- The reels are drawn on a canvas, like real HTML5 slots: no DOM elements inside! -->
+    <canvas id="reels" width="480" height="180" data-testid="reels"></canvas>
+
+    <section class="meters">
+      <div>Balance <strong data-testid="balance">—</strong></div>
+      <div>Last win <strong data-testid="last-win">0.00</strong></div>
+    </section>
+
+    <section class="controls">
+      <button data-testid="bet-minus" aria-label="Decrease bet">−</button>
+      <div class="bet">Bet <strong data-testid="bet">1.00</strong></div>
+      <button data-testid="bet-plus" aria-label="Increase bet">+</button>
+      <button class="spin" data-testid="spin-button">SPIN</button>
+    </section>
+
+    <p class="message" data-testid="message" role="status"></p>
+
+    <section class="paytable-box">
+      <h2>Paytable <small>win = bet × multiplier · symbols must land on all 3 reels, except 🍒</small></h2>
+      <ul class="paytable" data-testid="paytable" aria-label="Paytable"></ul>
+    </section>
+
+    <details class="history">
+      <summary>History</summary>
+      <ul data-testid="history-list"></ul>
+    </details>
+
+    <details class="debug" data-testid="debug-panel" hidden>
+      <summary>🛠 Debug tools (QA only)</summary>
+      <label>Force next outcome
+        <select data-testid="force-outcome">
+          <option value="">random</option>
+          <option>CHERRY,CHERRY,CHERRY</option>
+          <option>LEMON,LEMON,LEMON</option>
+          <option>BELL,BELL,BELL</option>
+          <option>STAR,STAR,STAR</option>
+          <option>SEVEN,SEVEN,SEVEN</option>
+          <option>CHERRY,CHERRY,LEMON</option>
+          <option>LEMON,BELL,STAR</option>
+        </select>
+      </label>
+    </details>
+  </main>
+  <script src="/static/game.js"></script>
+</body>
+</html>

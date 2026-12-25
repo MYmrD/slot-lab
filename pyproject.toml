@@ -1,0 +1,13 @@
+[project]
+name = "slot-lab"
+version = "1.4.2"
+description = "A fake slot game with seeded defects, built to practise QA: API, UI, logs, Docker and CI."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--browser chromium --screenshot only-on-failure --tracing retain-on-failure"
+markers = [
+    "seeded_bug(id): the test catches one of the seeded defects (fails while SLOTLAB_SEEDED_BUGS=1)",
+]
